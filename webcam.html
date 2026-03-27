@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcam Capture</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+    <!--
+    <h1>Webcam Capture</h1>
+    <video id="videoElement" autoplay></video>
+    <button id="startButton">Start Webcam</button>
+    <button id="captureButton">Capture Photo</button>
+    <canvas id="canvasElement" style="display: none;"></canvas>
+    <img id="photoElement" style="display: none;">
+   -->
+<header>
+    <h1>Incident Report</h1>
+</header>
+
+
+   <form id="incidentForm" >
+    <h2>Report an incident</h2>
+<div class="incidentFormContainer">
+<div class="inputDiv">
+  <label>Jméno</label>
+  <input type="text" id="reporterName" required>
+</div>
+
+<div class="inputDiv">
+  <label>Email</label>
+  <input type="email" id="reporterEmail" required>
+  </div>
+
+<div class="inputDiv">
+  <label>Kategorie *</label>
+   <input type="text" id="category">
+   </div>
+
+   <div class="inputDiv">
+  <label>Místo</label>
+  <input type="text" id="location">
+  </div>
+<div class="inputDiv">
+  <label>GPS</label>
+  <input type="text" id="gps">
+  </div>
+
+  
+  <div class="inputDiv">
+  <label>Obrázek *</label>
+  <input type="file" id="image" accept="image/*" required>
+</div>
+
+
+  <div class="inputDiv description" >
+  <label>Popis *</label>
+  <textarea id="description" minlength="10" required></textarea>
+  </div>
+
+
+ </div>
+   <button type="submit">Odeslat</button>
+   </form>
+    <p id="output"></p>
+</body>
+</html>
