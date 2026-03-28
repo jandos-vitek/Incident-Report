@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Webcam Capture</title>
+    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
 </head>
-<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
 <body>
     <!--
     <h1>Webcam Capture</h1>
@@ -18,7 +22,11 @@
 <header>
     <h1>Incident Report</h1>
 </header>
+  <div class="toggleContainer">
+<button class="toggleButton" id="toggleButton">Switch to operator</button>
+</div>
 
+<div id="reportingSection" class="reportingSection">
 
    <form id="incidentForm" >
     <h2>Report an incident</h2>
@@ -50,7 +58,7 @@
   
   <div class="inputDiv">
   <label>Obrázek</label>
-  <input type="file" id="image" accept="image/*" required>
+  <input type="file" id="image" accept="image/*" multiple required>
 </div>
 
 
@@ -61,8 +69,34 @@
 
 
  </div>
-   <button type="submit">Odeslat</button>
+   <button type="button" id="submitButton" class="submitButton">Odeslat</button>
    </form>
-    <p id="output"></p>
+    </div>
+
+    <div class="operatorSection">
+      
+  <div id="map" class="map"></div>
+      <div class="container">
+    <input type="text" id="search" list="suggestions" placeholder="Hledat podle jména, místa, času...">
+<datalist id="suggestions"></datalist>
+<div class="tableWrapper">
+  
+    <table>
+        <thead>
+            <tr>
+                <th>Jméno</th>
+                <th>Email</th>
+                <th>Kategorie</th>
+                <th>Místo</th>
+                <th>GPS</th>
+                <th>Popis</th>
+                <th>Vytvořeno</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+    </div>
+    </div>
 </body>
 </html>
