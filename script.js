@@ -52,7 +52,8 @@ function getBase64Image(img) {
     let markers = [];
 let map;
 window.addEventListener('DOMContentLoaded', ()=>{
-
+    setInterval(loadIncidents, 60000);
+    
     map = L.map('map').setView([50.087, 14.421], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -147,7 +148,7 @@ if (operator) {
 });
 
 
-document.getElementById('search').addEventListener('input', function () {
+document.getElementById('search').addEventListener('input', ()=> {
     const q = this.value.toLowerCase();
     const filtered = incidents.filter(inc =>
         Object.values(inc).some(val =>
@@ -158,7 +159,33 @@ document.getElementById('search').addEventListener('input', function () {
     renderMarkers(filtered);
 });
 
+
+document.getElementById('applyFilter').addEventListener('click', ()=>{
+ 
+ const params = getFilterParams();
+   if(params.from>params.to){
+alert('Datum od nemuze byt vetsi nez datum do');
+return;
+    }
+
+    applyFilters(params);
+    localStorage.setItem('filterParams', JSON.stringify(params));
+    document.getElementById('filteringForm').classList.remove('active');
 });
+
+
+document.getElementById('filterBtn').addEventListener('click', () => {
+    document.getElementById('filteringForm').classList.toggle('active');
+});
+});
+
+
+
+
+
+
+
+
 
 function imageToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -194,9 +221,12 @@ async function loadIncidents() {
     try {
         const json = await res.json();
         incidents = json.data;
-        console.log(incidents[0]);
-       renderTable(incidents);
-        renderMarkers(incidents);
+        const savedParams=localStorage.getItem('filterParams');
+        if(savedParams!=null){
+            params=JSON.parse(savedParams);
+   applyFilters(params);
+   loadFilterParams(params)
+        }
         buildDatalist(incidents);
     } catch (e) {
         console.error('Chyba:', e);
@@ -206,16 +236,16 @@ async function loadIncidents() {
     function renderTable(data) {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
-        data.forEach(record => {
+        data.forEach(incident => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${record.reporter_name ?? '-'}</td>
-                <td>${record.reporter_email ?? '-'}</td>
-                <td>${record.category ?? '-'}</td>
-                <td>${record.location ?? '-'}</td>
-                <td>${record.gps ?? '-'}</td>
-                <td>${record.description ?? '-'}</td>
-                <td>${record.created_at ?? '-'}</td>
+                <td>${incident.reporter_name ?? '-'}</td>
+                <td>${incident.reporter_email ?? '-'}</td>
+                <td>${incident.category ?? '-'}</td>
+                <td>${incident.location ?? '-'}</td>
+                <td>${incident.gps ?? '-'}</td>
+                <td>${incident.description ?? '-'}</td>
+                <td>${incident.created_at ?? '-'}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -238,12 +268,44 @@ async function loadIncidents() {
     function buildDatalist(data) {
     const datalist = document.getElementById('suggestions');
     const values = new Set();
-    data.forEach(inc => {
-        if (inc.reporter_name) values.add(inc.reporter_name);
-        if (inc.location) values.add(inc.location);
-        if (inc.category) values.add(inc.category);
-        if (inc.created_at) values.add(inc.created_at.split(' ')[0]); // jen datum
+    data.forEach(incident => {
+        if (incident.reporter_name) values.add(incident.reporter_name);
+        if (incident.location) values.add(incident.location);
+        if (incident.category) values.add(incident.category);
+        if (incident.created_at) values.add(incident.created_at);
     });
-    datalist.innerHTML = [...values].map(v => `<option value="${v}">`).join('');
+    datalist.innerHTML = [...values].map(value => `<option value="${value}">`).join('');
 }
 
+function getFilterParams() {
+    return {
+        name: document.getElementById('filterName').value,
+        category: document.getElementById('filterCategory').value,
+        location: document.getElementById('filterLocation').value,
+        from: document.getElementById('filterFrom').value,
+        to: document.getElementById('filterTo').value,
+    };
+}
+
+function applyFilters(params) {
+ 
+    const filtered = incidents.filter(inc => {
+        if (params.name && !inc.reporter_name?.toLowerCase().startsWith(params.name.toLowerCase())) return false;
+        if (params.category && !inc.category?.toLowerCase().startsWith(params.category.toLowerCase())) return false;
+        if (params.location && !inc.location?.toLowerCase().startsWith(params.location.toLowerCase())) return false;
+        if (params.from && inc.created_at < params.from) return false;
+        if (params.to && inc.created_at > params.to + ' 23:59:59') return false;
+        return true;
+    });
+
+    renderTable(filtered);
+    renderMarkers(filtered);
+}
+
+function loadFilterParams(params) {
+    if (params.name) document.getElementById('filterName').value = params.name;
+    if (params.category) document.getElementById('filterCategory').value = params.category;
+    if (params.location) document.getElementById('filterLocation').value = params.location;
+    if (params.from) document.getElementById('filterFrom').value = params.from;
+    if (params.to) document.getElementById('filterTo').value = params.to;
+}
