@@ -9,15 +9,16 @@
 </head>
 <body>
 <header>
-    <h1>Incident Report</h1>
+    <h1>Nahlašování incidentů</h1>
 </header>
 <div class="toggleContainer">
-    <button class="toggleButton" id="toggleButton">Switch to operator</button>
+   
+<button class="toggleButton active" id="toggleButton">Operátor</button>
 </div>
 
-<div id="reportingSection" class="reportingSection">
+<div id="reportingSection" class="reportingSection active">
     <form id="incidentForm" class="reportingForm">
-        <h2>Report an incident</h2>
+        <h2>Nahlásit nehodu</h2>
         <div class="incidentFormContainer">
             <div class="inputDiv">
                 <label>Jméno</label>
@@ -46,10 +47,20 @@
             <div class="inputDiv description">
                 <label>Popis</label>
                 <textarea id="description" minlength="10" required></textarea>
+
+            
             </div>
         </div>
         <button type="button" id="submitButton" class="submitButton">Odeslat</button>
     </form>
+    <div class="photoCapture reportingForm">
+    <canvas id="canvas"></canvas>
+   <video id="video" autoplay></video>
+    <img id="photo" alt="Captured photo" />
+        <button id="startButton" class="photoButton">Zapnout kameru</button>
+        <button id="captureButton" class="photoButton" disabled>Vyfotit</button>
+    </div>
+    
 </div>
 
 <div class="operatorSection">
@@ -101,6 +112,44 @@
                 </thead>
                 <tbody id="tableBody"></tbody>
             </table>
+        </div>
+    </div>
+</div>
+<div class="incidentDetail" id="incidentDetail">
+    <button type="button" id="backButton" class="toggleButton">Zpět</button>
+    <h2>Detail incidentu</h2>
+    <div class="detailGrid">
+        <div class="detailItem">
+            <label>Jméno</label>
+            <p id="detailName">-</p>
+        </div>
+        <div class="detailItem">
+            <label>Email</label>
+            <p id="detailEmail">-</p>
+        </div>
+        <div class="detailItem">
+            <label>Kategorie</label>
+            <p id="detailCategory">-</p>
+        </div>
+        <div class="detailItem">
+            <label>Místo</label>
+            <p id="detailLocation">-</p>
+        </div>
+        <div class="detailItem">
+            <label>GPS</label>
+            <p id="detailGps">-</p>
+        </div>
+        <div class="detailItem">
+            <label>Vytvořeno</label>
+            <p id="detailCreatedAt">-</p>
+        </div>
+        <div class="detailItem detailDescription">
+            <label>Popis</label>
+            <p id="detailDescription">-</p>
+        </div>
+        <div class="detailItem detailImage">
+            <label>Obrázek</label>
+            <img id="detailImage" src="" alt="Obrázek incidentu" style="display:none;">
         </div>
     </div>
 </div>

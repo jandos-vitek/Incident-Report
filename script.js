@@ -1,11 +1,11 @@
-     const videoElement = document.getElementById('videoElement');
-const canvasElement = document.getElementById('canvasElement');
-const photoElement = document.getElementById('photoElement');
-const startButton = document.getElementById('startButton');
-const captureButton = document.getElementById('captureButton');
+  const videoElement = document.getElementById("video");
+        const canvasElement = document.getElementById("canvas");
+        const photoElement = document.getElementById("photo");
+        const startButton = document.getElementById("startButton");
+        const captureButton = document.getElementById("captureButton");
 
 let stream;
-/*
+
 async function startWebcam() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -17,7 +17,7 @@ async function startWebcam() {
     }
 }
 
-startButton.addEventListener('click', startWebcam);
+
 function capturePhoto() {
     canvasElement.width = videoElement.videoWidth;
     canvasElement.height = videoElement.videoHeight;
@@ -26,32 +26,42 @@ function capturePhoto() {
     photoElement.src = photoDataUrl;
     photoElement.style.display = 'block';
     
-    
-    //imgData = getBase64Image(photoElement.src);
-    localStorage.setItem("imgData", photoElement.src);
-   document.getElementById("output").innerHTML=localStorage.getItem("imgData");
+
+    canvasElement.toBlob((blob) => {
+        const file = new File([blob], 'webcam.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        document.getElementById('image').files = dt.files;
+    }, 'image/jpeg');
     
 }
 
-captureButton.addEventListener('click', capturePhoto);
 
-function getBase64Image(img) {
-    var canvas = document.createElement("canvas");
-    canvas.width = img.width;
-    canvas.height = img.height;
 
-    var ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0);
 
-    var dataURL = canvas.toDataURL("image/png");
-
-    return dataURL.replace(/^data:image\/(png|jpg);base64,/, "");
-}
-*/
  let incidents = [];
     let markers = [];
 let map;
+
+
+
+
+
+
+
+
+
 window.addEventListener('DOMContentLoaded', ()=>{
+    
+
+    startButton.addEventListener('click', (e)=>{
+        e.preventDefault();
+        startWebcam();} );
+captureButton.addEventListener('click',(e)=>{
+        e.preventDefault();
+         capturePhoto();});
+
+
     setInterval(loadIncidents, 60000);
     
     map = L.map('map').setView([50.087, 14.421], 7);
@@ -94,19 +104,6 @@ if (imageFile) {
     imageBase64 = await imageToBase64(imageFile);
 }
 
-/*
-const imageFile = Array.from(document.getElementById('image').files);
-if(imageFile.length > 3){alert('Max 3 obrazky');}
-if(imageFile){
-    imageBase64 = await imageToBase64(imageFile)
-}
-
-if (imageFiles.length > 0) {
-imageBase64 = await Promise.all(
-        imageFiles.map(file => imageToBase64(file))
-    );
-}
-*/
 const data =JSON.stringify({
 reporterName,
 reporterEmail,
@@ -127,24 +124,28 @@ console.log('odesílám:', data);
 
 });
 const toggleButton =document.getElementById('toggleButton');
- let operator=false;
+
+
+
+
+ 
+    const operatorSection =document.querySelector('.operatorSection');
+const reportingSection =document.querySelector('.reportingSection');
+
 
 toggleButton.addEventListener('click', ()=>{
    
+ operatorSection.classList.toggle('active');
+    reportingSection.classList.toggle('active');
+ setTimeout(() => map.invalidateSize(), 200);
 
-    const operatorSection =document.querySelector('.operatorSection');
-const reportingSection =document.querySelector('.reportingSection');
-operator=!operator;
-if (operator) {
-    operatorSection.style.display = 'flex';
-    reportingSection.style.display = 'none';
-    toggleButton.innerHTML = 'Switch to reporting';
-    setTimeout(() => map.invalidateSize(), 200);
-} else {
-    operatorSection.style.display = 'none';
-    reportingSection.style.display = 'flex';
-    toggleButton.innerHTML = 'Switch to operator';
-}
+
+   if(operatorSection.classList.contains('active')){toggleButton.innerHTML = 'Nahlašování';}
+   else{toggleButton.innerHTML = 'Operátor';}
+    
+   
+  
+
 });
 
 
@@ -177,7 +178,21 @@ return;
 document.getElementById('filterBtn').addEventListener('click', () => {
     document.getElementById('filteringForm').classList.toggle('active');
 });
+
+
+document.getElementById('backButton').addEventListener('click', () => {
+   document.querySelector('.operatorSection').classList.toggle('active');
+    document.getElementById('backButton').classList.toggle('active');
+     document.getElementById('toggleButton').classList.toggle('active');
+    document.querySelector('.incidentDetail').classList.toggle('active'); 
 });
+});
+
+
+
+
+
+
 
 
 
@@ -190,7 +205,7 @@ document.getElementById('filterBtn').addEventListener('click', () => {
 function imageToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result); // bez .split(',')[1]
+    reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
@@ -239,14 +254,15 @@ async function loadIncidents() {
         data.forEach(incident => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${incident.reporter_name ?? '-'}</td>
-                <td>${incident.reporter_email ?? '-'}</td>
-                <td>${incident.category ?? '-'}</td>
-                <td>${incident.location ?? '-'}</td>
-                <td>${incident.gps ?? '-'}</td>
-                <td>${incident.description ?? '-'}</td>
-                <td>${incident.created_at ?? '-'}</td>
+                <td>${incident.reporter_name}</td>
+                <td>${incident.reporter_email}</td>
+                <td>${incident.category}</td>
+                <td>${incident.location}</td>
+                <td>${incident.gps}</td>
+                <td>${incident.description}</td>
+                <td>${incident.created_at}</td>
             `;
+            tr.addEventListener('click', () => showDetail(incident));
             tbody.appendChild(tr);
         });
     }
@@ -309,3 +325,32 @@ function loadFilterParams(params) {
     if (params.from) document.getElementById('filterFrom').value = params.from;
     if (params.to) document.getElementById('filterTo').value = params.to;
 }
+
+async function showDetail(incident) {
+
+
+
+    document.getElementById('detailName').innerHTML = incident.reporter_name;
+    document.getElementById('detailEmail').innerHTML = incident.reporter_email;
+    document.getElementById('detailCategory').innerHTML = incident.category;
+    document.getElementById('detailLocation').innerHTML = incident.location;
+    document.getElementById('detailGps').innerHTML = incident.gps;
+    document.getElementById('detailCreatedAt').innerHTML = incident.created_at;
+    document.getElementById('detailDescription').innerHTML = incident.description;
+
+   const img = document.getElementById('detailImage');
+    if (incident.image_base64) {
+        img.src = incident.image_base64;
+        img.style.display = 'block';
+    } else {
+        img.style.display = 'none';
+    }
+
+
+    document.querySelector('.operatorSection').classList.toggle('active');
+    document.getElementById('backButton').classList.toggle('active');
+     document.getElementById('toggleButton').classList.toggle('active');
+    document.querySelector('.incidentDetail').classList.toggle('active');
+}
+
+

@@ -65,15 +65,15 @@ input:focus, textarea:focus {
 
     }
     .submitButton:hover {
-    background: rgb(99, 102, 241); /* tmavší modrá při hover */
+    background: rgb(99, 102, 241);
 }
 
 .incidentFormContainer {
     
    width:100%;
     display: grid;
-    grid-template-columns: 1fr 1fr; /* 2 sloupce */
-    gap: 20px 40px;/* mezery mezi prvky */
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 40px;
     justify-content: center;
     align-items: start;
    
@@ -83,12 +83,15 @@ input:focus, textarea:focus {
     margin: 20px;
      padding: 20px;
     width: 600px;
+    height: 600px;
        border: 1px solid rgb(201, 201, 201);
         border-radius: 10px;
         display: flex;
         flex-direction: column;
         align-items: center;
 }
+
+
 .description{
 grid-column: span 2;
 
@@ -117,13 +120,20 @@ margin: 0;
     width: 100vw;
     padding: 20px;
 }
-.reportingSection{
-  display:flex;
-  justify-content: center;
-gap:30px;
-width: 100vw;
-
+.operatorSection.active{
+    display: flex;
 }
+
+.reportingSection{
+  display:none;
+  justify-content: center;
+width: 100vw;
+}
+
+.reportingSection.active{
+    display: flex;
+}
+
 .toggleButton{
       padding: 12px;
       border: none;
@@ -133,7 +143,13 @@ width: 100vw;
       font-size: 16px;
       border: 2px solid rgb(148, 147, 252);
       font-weight: bold;
+      width: 190px;
        box-shadow: 0px 4px 12px rgba(148, 147, 252, 0.5);
+       display: none;
+
+}
+.toggleButton.active{
+    display: block;
 }
 
 
@@ -239,4 +255,96 @@ z-index: 100;
 
 .filteringForm.active {
     display: flex;
+}
+
+.incidentDetail {
+    display: none;
+    margin: 20px auto;
+    padding: 30px;
+    width: 800px;
+    height: 900px;
+    border: 1px solid rgb(201, 201, 201);
+    border-radius: 10px;
+    box-shadow: 0px 4px 12px rgba(148, 147, 252, 0.2);
+}
+
+.incidentDetail.active {
+    display: block;
+}
+
+.incidentDetail h2 {
+    color: rgb(148, 147, 252);
+    margin-bottom: 20px;
+}
+.incidentDetail label {
+    color: rgb(148, 147, 252);
+    font-size: large;
+    margin-bottom: 20px;
+}
+
+
+#backButton {
+    width: auto;
+    padding: 8px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 40px;
+}
+
+.detailDescription, .detailImage {
+    grid-column: span 2;
+}
+.detailImage {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    max-height: 400px;
+}
+
+
+.photoCapture{
+    
+    width: 300px;
+    height: 600px;
+
+}
+.photoButton {
+    width: 90%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: rgb(148, 147, 252);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 8px;
+    cursor: pointer;
+    box-shadow: 0px 4px 12px rgba(148, 147, 252, 0.3);
+}
+
+.photoButton:hover {
+    background: rgb(99, 102, 241);
+}
+
+.photoButton:disabled {
+    background: #e4e4e4;
+    color: #aaaaaa;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+#video{
+    width: 290px;
+    height: 290px;
+}
+#photo{
+       width: 290px;
+    height: 290px;
+}
+#canvas{
+display:none;
 }
